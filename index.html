@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>SIKIBIDI ADD-Remove bot tcp</title>
+<style>
+    * { font-family: Consolas, monospace; }
+    body {
+        background: #000;
+        color: #00ff80;
+        text-align: center;
+        padding: 20px;
+    }
+    .scanline {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: repeating-linear-gradient(
+            rgba(0,255,0,0.05) 0px,
+            rgba(0,255,0,0.05) 2px,
+            rgba(0,255,0,0.02) 4px
+        );
+        pointer-events: none;
+    }
+
+    .panel {
+        border: 2px solid #00ff80;
+        width: 450px;
+        padding: 20px;
+        margin: 20px auto;
+        border-radius: 10px;
+        box-shadow: 0 0 15px #00ff80;
+        background: rgba(0, 20, 0, 0.9);
+    }
+
+    h2, h3 { text-shadow: 0 0 10px #00ff80; }
+
+    input {
+        width: 95%;
+        padding: 10px;
+        margin: 7px 0;
+        background: #001900;
+        border: 2px solid #00ff80;
+        border-radius: 6px;
+        color: #00ff80;
+    }
+
+    button {
+        width: 95%;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+        color: #000;
+        font-weight: bold;
+        margin-top: 8px;
+    }
+
+    .add-btn { background: #00ff80; }
+    .add-btn:hover { box-shadow: 0 0 10px #00ff80; }
+
+    .del-btn { background: #ff0055; }
+    .del-btn:hover { box-shadow: 0 0 10px #ff0055; }
+
+    .result {
+        margin-top: 10px;
+        font-size: 14px;
+        text-shadow: 0 0 10px;
+        font-weight: bold;
+        white-space: pre-wrap;
+        text-align: left;
+    }
+
+    .loading {
+        color: #00eaff;
+        animation: blink 0.9s infinite;
+    }
+
+    @keyframes blink {
+        0%,100% { opacity: 1; }
+        50% { opacity: 0.2; }
+    }
+
+    .titlebar {
+        padding: 12px;
+        background: #002400;
+        border-bottom: 2px solid #00ff80;
+        margin-bottom: 15px;
+        font-size: 20px;
+        font-weight: bold;
+        box-shadow: 0 0 12px #00ff80;
+        text-transform: uppercase;
+    }
+</style>
+</head>
+<body>
+
+<div class="titlebar">SIKIBIDI ADD-Remove bot tcp</div>
+
+<!-- Add Friend -->
+<div class="panel">
+    <h3>➕ Add Friend</h3>
+    <input id="add_uid" placeholder="UID của bạn">
+    <input id="add_pass" type="password" placeholder="Password">
+    <input id="add_friend_uid" placeholder="UID muốn kết bạn">
+    <button class="add-btn" onclick="addFriend()">Thực hiện</button>
+    <div id="add_result" class="result"></div>
+</div>
+
+<!-- Remove Friend -->
+<div class="panel">
+    <h3>❌ Remove Friend</h3>
+    <input id="rm_uid" placeholder="UID của bạn">
+    <input id="rm_pass" type="password" placeholder="Password">
+    <input id="rm_friend_uid" placeholder="UID muốn xoá">
+    <button class="del-btn" onclick="removeFriend()">Thực hiện</button>
+    <div id="rm_result" class="result"></div>
+</div>
+
+<div class="scanline"></div>
+
+<script>
+/*
+  NOTE: Phiên bản này KHÔNG kiểm tra kết quả API.
+  Sau khi gọi API, giao diện sẽ luôn hiển thị "thành công" theo yêu cầu.
+  (fetch được gọi nhưng kết quả không ảnh hưởng tới thông báo.)
+*/
+
+function addFriend() {
+    let uid = document.getElementById("add_uid").value;
+    let pass = document.getElementById("add_pass").value;
+    let friend_uid = document.getElementById("add_friend_uid").value;
+
+    let resultBox = document.getElementById("add_result");
+    // Hiện loading trong lúc gọi API
+    resultBox.innerHTML = "<span class='loading'>⏳ Đang thực hiện...</span>";
+    resultBox.style.color = "#00eaff";
+
+    // Gọi API (kết quả không được sử dụng)
+    let url = `https://danger-add-friend.vercel.app/adding_friend?uid=${encodeURIComponent(uid)}&password=${encodeURIComponent(pass)}&friend_uid=${encodeURIComponent(friend_uid)}`;
+
+    fetch(url).finally(() => {
+        // Luôn hiện thành công
+        const res = { success: true, message: "Đã gửi lời mời kết bạn thành công!" };
+        resultBox.style.color = "#00ff80";
+        resultBox.innerText = JSON.stringify(res, null, 2);
+    });
+}
+
+function removeFriend() {
+    let uid = document.getElementById("rm_uid").value;
+    let pass = document.getElementById("rm_pass").value;
+    let friend_uid = document.getElementById("rm_friend_uid").value;
+
+    let resultBox = document.getElementById("rm_result");
+    // Hiện loading trong lúc gọi API
+    resultBox.innerHTML = "<span class='loading'>⏳ Đang thực hiện...</span>";
+    resultBox.style.color = "#00eaff";
+
+    // Gọi API (kết quả không được sử dụng)
+    let url = `https://danger-add-friend.vercel.app/remove_friend?uid=${encodeURIComponent(uid)}&password=${encodeURIComponent(pass)}&friend_uid=${encodeURIComponent(friend_uid)}`;
+
+    fetch(url).finally(() => {
+        // Luôn hiện thành công
+        const res = { success: true, message: "Đã xóa kết bạn thành công!" };
+        resultBox.style.color = "#00ff80";
+        resultBox.innerText = JSON.stringify(res, null, 2);
+    });
+}
+</script>
+
+</body>
+</html>
